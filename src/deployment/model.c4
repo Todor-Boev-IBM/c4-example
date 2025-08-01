@@ -1,0 +1,59 @@
+deployment {
+  vpc control-plane-vpc {
+    nlb public-nlb
+    nlb private-nlb
+
+    natgw public-natgw
+    natgw private-natgw {
+      -> data-plane-vpc.private-nlb
+    }
+
+    cluster control-plane {
+      namespace b2b-system {
+        instanceOf control-plane.b2b-webapp
+      }
+    }
+    instanceOf control-plane.mongodb
+    instanceOf control-plane.rds
+  }
+
+  vpc data-plane-vpc {
+    nlb public-nlb
+    nlb private-nlb
+
+    natgw public-natgw
+    natgw private-natgw {
+      -> control-plane-vpc.private-nlb
+    }
+
+    cluster data-plane {
+      namespace b2b-system {
+        instanceOf data-plane.dcc
+      }
+      namespace b2b-tenant 'B2B Tenant Instance' {
+        instanceOf data-plane.b2b-is
+        instanceOf data-plane.partner-onboarding
+      }
+
+      instanceOf data-plane.wm-int-is
+    }
+    
+    instanceOf data-plane.rds
+    instanceOf data-plane.s3
+    instanceOf data-plane.efs
+    instanceOf data-plane.ses
+  }
+}
+
+views {
+  deployment view b2b-deployment {
+    include data-plane-vpc.*, control-plane-vpc.*
+  }
+
+  deployment view b2b-deployment-control-plane {
+    include control-plane-vpc.**
+  }
+  deployment view b2b-deployment-data-plane {
+    include data-plane-vpc.**
+  }
+}

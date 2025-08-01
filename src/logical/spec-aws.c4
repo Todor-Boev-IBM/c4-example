@@ -1,0 +1,33 @@
+specification {
+  element rds {
+    technology 'AWS RDS MySQL'
+
+    style {
+      shape storage
+      color amber
+    }
+  }
+  element s3 {
+    technology 'AWS S3'
+
+    style {
+      shape storage
+      color amber
+    }
+  }
+  element efs {
+    technology 'AWS EFS'
+
+    style {
+      shape storage
+      color amber
+    }
+  }
+  element ses {
+    technology 'AWS Simple Email Service'
+
+    style {
+      color amber
+    }
+  }
+}

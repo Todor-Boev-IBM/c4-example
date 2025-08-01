@@ -1,0 +1,29 @@
+specification {
+  deploymentNode vpc {
+    technology 'aws-vpc'
+  }
+
+  deploymentNode cluster {
+    technology 'k8s-kubernetes'
+  }
+
+  deploymentNode namespace {
+    technology 'k8s-namespace'
+  }
+
+  deploymentNode nlb {
+    technology 'aws-nlb'
+
+    style {
+      color amber
+    }
+  }
+
+  deploymentNode natgw {
+    technology 'aws-natgw'
+
+    style {
+      color amber
+    }
+  }
+}

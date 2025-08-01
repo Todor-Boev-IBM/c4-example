@@ -1,0 +1,21 @@
+model {
+    system control-plane
+    system data-plane
+    external boundary-control-plane
+}
+
+views {
+    view index {
+        include *
+    }
+
+    view control-plane of control-plane {
+        include *
+        exclude element.tag = #infra
+    }
+
+    view data-plane of data-plane {
+        include *
+        exclude element.tag = #infra
+    }
+}

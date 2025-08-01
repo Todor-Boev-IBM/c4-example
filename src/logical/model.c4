@@ -1,0 +1,126 @@
+model {
+  actor admin 'Admin' {
+    -> control-plane.b2b-webapp 'ux'
+  }
+
+  actor partner 'Partner' {
+    -> data-plane.partner-onboarding 'registers'
+  }
+
+  actor client 'Client' {
+    -> data-plane.b2b-is 'run b2b transactions'
+  }
+
+  extend control-plane {
+    service nginx-operator 'NGINX Operator' {
+      #infra
+      description 'Reverse proxy service which forwards the traffic to all application services in Kubernetes Cluster. It is exposed as Loadbalancer'
+
+      -> ingress-controller {
+         technology 'https'
+      }
+    }
+
+    service ingress-controller 'Ingress Controller' {
+      #infra
+      description 'Reverse proxy service which forwards the traffic to all application services in Kubernetes Cluster. It is mainly used for cookie based session affinity'
+
+      -> b2b-webapp {
+         technology 'https'
+      }
+    }
+
+    service b2b-webapp 'B2B WebApp' {
+      description 'B2B WebApp hosts the V2 of UI. It has an embedded Tomcat.'
+      
+      -> b2b-is 'b2b-webapp to b2b-is flow'
+      -> boundary-control-plane 'authenticates Admin and Partner'
+      -> mongodb 'retrieves schema' // schema of what?
+      -> rds 'record tenant data'
+    }
+
+    rds rds 'Book keeping' {
+      description 'Stores partner information'
+    }
+
+    external mongodb 'Schemas' {
+      technology 'MongoDB Atlas'
+    }
+  }
+
+  extend data-plane {
+    service nginx-operator 'NGINX Operator' {
+      #infra
+      description 'Reverse proxy service which forwards the traffic to all application services in Kubernetes Cluster. It is exposed as Loadbalancer'
+
+      -> b2b-is {
+        technology 'https'
+      }
+    }
+
+    service cluster-admin 'Cluster Admin' {
+      #infra
+      description '
+        Java based application which is responsible for Tenant Provisioning.
+        It receives request from SAGCloud and communicates with K8s cluster to install/upgrade/delete helm charts for each tenant
+      '
+
+      -> b2b-is 'creates'
+      -> partner-onboarding 'creates'
+    }
+
+    service cluster-health 'Cluster Health' {
+      #infra
+      description 'Java based application which is responsible for providing pods status and performing health check'
+    }
+
+    service b2b-is 'B2B Integration Server' {
+      description 'B2B IS which process the documents and manages the transactions'
+
+      -> rds 'persist transactions'
+      -> s3 'persist transaction payloads'
+      -> efs 'temporarily store large documents'
+
+      -> wm-int-is 'orchestrate transaction processing'
+    }
+
+    service partner-onboarding 'Partner Onboarding (AppDev)' {
+      description '
+        Appdev provides application is no-code application which is used by B2B to offer built-in application like
+        partner-portal, partner-onbaording, b2b-app-store
+      '
+
+      -> ses
+    }
+
+    service dcc 'DDC' {
+      description 'Database service configuration manages the DB schema versions.'
+      -> rds 'DCC Flow' {
+        technology 'JDBC over TLS'
+      }
+    }
+
+    rds rds 'transaction store'
+    s3 s3 'transaction payload store'
+    efs efs 'large documents store'
+    ses ses
+
+    external wm-int-is 'wM Integration IS' {
+      description 'webMethods.io IS is an orchestration engine where the user can create services and invoke it on-demand'
+    }
+  }
+
+  // service cis {
+  //   title 'CIS'
+  //   description 'IBM Cloud Internet Service which acts DNS server and WAF'
+  // }
+
+  // external ibm-webmethods-ipaas {
+  //   title 'IBM webMethods iPaaS'
+  //   description 'Identity and Access Management for webMethods cloud'
+  //   -> rds {
+  //     technology 'JDBC over TLS'
+  //     description 'DCC flow'
+  //   }
+  // }
+}

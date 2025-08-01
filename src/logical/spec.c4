@@ -1,0 +1,23 @@
+specification {
+  // Actors external to the system
+  element actor {
+    style {
+      shape person
+      color green
+    }
+  }
+
+  // control-plane, data-plane
+  element system
+  // system contains services
+  element service
+  // systems call external services
+  element external {
+    style {
+      color gray
+    }
+  }
+
+  // Supporting infrastructure, rather than main business logic
+  tag infra
+}
