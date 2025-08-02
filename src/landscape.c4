@@ -1,7 +1,36 @@
 model {
-    system control-plane
-    system data-plane
+    actor admin 'Admin'
+
+    actor partner-user 'Partner User'
+
+    actor partner-system 'Partner System'
+
+    external cis 'CIS' {
+        technology 'IBM Cloud Internet Service'
+
+        description 'DNS and WAF'
+    }
+
+    external wm-int 'wM Integration' {
+        description 'Application orchestration system, B2B invokes to perform complex document processing'
+    }
+
+    external wm-mft 'wM Managed File Transfer' {
+        description 'A file transfer system B2B uses to receive and send documents'
+    }
+
+    external mongodb 'Schemas' {
+        technology 'MongoDB Atlas'
+        style {
+            icon tech:mongodb
+        }
+    }
+
     external boundary-control-plane
+
+    system control-plane
+
+    system data-plane
 }
 
 views {

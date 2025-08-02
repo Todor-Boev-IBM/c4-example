@@ -1,29 +1,28 @@
 specification {
+  deploymentNode region {
+    technology 'aws-region'
+  }
+
   deploymentNode vpc {
     technology 'aws-vpc'
+    style {
+      icon aws:virtual-private-cloud
+    }
   }
 
   deploymentNode cluster {
     technology 'k8s-kubernetes'
+    style {
+      icon tech:kubernetes
+      color blue
+    }
   }
 
   deploymentNode namespace {
     technology 'k8s-namespace'
-  }
-
-  deploymentNode nlb {
-    technology 'aws-nlb'
-
     style {
-      color amber
-    }
-  }
-
-  deploymentNode natgw {
-    technology 'aws-natgw'
-
-    style {
-      color amber
+      icon https://github.com/kubernetes/community/blob/master/icons/png/resources/labeled/ns.svg
+      color blue
     }
   }
 }

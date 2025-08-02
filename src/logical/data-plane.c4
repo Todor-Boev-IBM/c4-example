@@ -1,0 +1,69 @@
+model {
+  extend data-plane {
+    service nginx-operator 'NGINX Operator' {
+      #infra
+      description '
+        Reverse proxy service which forwards the traffic to all application services in Kubernetes Cluster.
+        It is exposed as Loadbalancer
+      '
+
+      -> b2b-is {
+        technology 'https'
+      }
+    }
+
+    service cluster-admin 'Cluster Admin' {
+      #infra
+      description '
+        Java based application which is responsible for Tenant Provisioning.
+        It receives request from SAGCloud and communicates with K8s cluster to install/upgrade/delete helm charts for each tenant
+      '
+
+      -> b2b-is 'creates'
+      -> partner-onboarding 'creates'
+    }
+
+    service cluster-health 'Cluster Health' {
+      #infra
+      description 'Java based application which is responsible for providing pods status and performing health check'
+    }
+
+    service b2b-is 'B2B Integration Server' {
+      description 'B2B IS which process the documents and manages the transactions'
+
+      -> rds 'persist transactions'
+      -> s3 'persist transaction payloads'
+      -> efs 'temporarily store large documents'
+
+      -> wm-int 'trigger b2b document processing'
+      -> wm-mft 'publish b2b documents'
+      wm-mft -> this 'trigger b2b document ingestion'
+      partner-system -> this 'publish b2b documents'
+      partner-system -> wm-mft 'publish b2b documents'
+      partner-system -> wm-mft 'retrieve b2b documents'
+    }
+
+    service partner-onboarding 'Partner Onboarding (AppDev)' {
+      description '
+        Appdev provides application is no-code application which is used by B2B to offer built-in application like
+        partner-portal, partner-onbaording, b2b-app-store
+      '
+
+      partner-user -> this 'onboards'
+      -> ses
+    }
+
+    service dcc 'DDC' {
+      description 'Database service configuration manages the DB schema versions.'
+
+      -> rds 'DCC Flow' {
+        technology 'JDBC over TLS'
+      }
+    }
+
+    rds rds 'transaction store'
+    s3 s3 'transaction payload store'
+    efs efs 'large documents store'
+    ses ses
+  }
+}

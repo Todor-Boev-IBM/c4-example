@@ -1,0 +1,41 @@
+model {
+  extend control-plane {
+    service nginx-operator 'NGINX Operator' {
+      #infra
+      description 'Reverse proxy service which forwards the traffic to all application services in Kubernetes Cluster. It is exposed as Loadbalancer'
+
+      -> ingress-controller {
+         technology 'https'
+      }
+    }
+
+    service ingress-controller 'Ingress Controller' {
+      #infra
+      description 'Reverse proxy service which forwards the traffic to all application services in Kubernetes Cluster. It is mainly used for cookie based session affinity'
+
+      -> b2b-webapp {
+         technology 'https'
+      }
+    }
+
+    service b2b-webapp 'B2B WebApp' {
+      description 'B2B WebApp hosts the V2 of UI. It has an embedded Tomcat.'
+      
+      -> data-plane.b2b-is 'b2b-webapp to b2b-is flow'
+      -> boundary-control-plane 'authenticates Admin and Partner'
+      -> mongodb 'retrieves schema' // schema of what?
+      -> rds 'record tenant data'
+      admin -> this 'configure and control'
+    }
+
+    rds rds 'Book keeping' {
+      description 'Stores partner information'
+    }
+
+    nlb nlb-public
+    natgw natgw-public
+    
+    nlb nlb-private
+    natgw natgw-private
+  }
+}

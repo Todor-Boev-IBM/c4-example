@@ -1,31 +1,50 @@
 specification {
   element rds {
     technology 'AWS RDS MySQL'
-
     style {
       shape storage
       color amber
+      icon aws:rds
     }
   }
+
   element s3 {
     technology 'AWS S3'
-
     style {
       shape storage
       color amber
+      icon aws:simple-storage-service
     }
   }
+
   element efs {
     technology 'AWS EFS'
-
     style {
       shape storage
       color amber
+      icon aws:efs
     }
   }
+
   element ses {
     technology 'AWS Simple Email Service'
+    style {
+      color amber
+      icon aws:simple-email-service
+    }
+  }
 
+  element nlb {
+    #infra
+    technology 'AWS NLB'
+    style {
+      color amber
+    }
+  }
+
+  element natgw {
+    #infra
+    technology 'AWS NAT-GW'
     style {
       color amber
     }
