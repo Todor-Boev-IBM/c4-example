@@ -23,7 +23,7 @@ model {
       
       -> data-plane.b2b-is 'b2b-webapp to b2b-is flow'
       -> boundary-control-plane 'authenticates Admin and Partner'
-      -> mongodb 'retrieves schema' // schema of what?
+      -> mongodb 'retrieves EDI schemas'
       -> rds 'record tenant data'
       admin -> this 'configure and control'
     }

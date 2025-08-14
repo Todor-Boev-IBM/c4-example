@@ -6,12 +6,15 @@ deployment {
   region region {
     vpc control-plane-vpc {
       cluster control-plane {
-        namespace b2b-system {
+        
+        namespace b2b-system 'B2B System' {
           instanceOf control-plane.b2b-webapp
         }
+
       }
 
       instanceOf control-plane.rds
+
       instanceOf wm-int
     }
 
@@ -19,7 +22,7 @@ deployment {
 
     vpc data-plane-vpc {
       cluster data-plane {
-        namespace b2b-system {
+        namespace b2b-system 'B2B System' {
           instanceOf data-plane.dcc
         }
         namespace b2b-tenant 'B2B Tenant Instance' {
@@ -32,13 +35,15 @@ deployment {
       instanceOf data-plane.s3
       instanceOf data-plane.efs
       instanceOf data-plane.ses
+
+      instanceOf wm-mft
     }
   }
 }
 
 views {
   deployment view b2b-deployment {
-    include data-plane-vpc.*, control-plane-vpc.*
+    include boundary.*, region.control-plane-vpc.*, region.data-plane-vpc.*
   }
 
   deployment view b2b-deployment-control-plane {

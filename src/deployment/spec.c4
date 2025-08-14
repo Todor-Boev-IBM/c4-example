@@ -21,7 +21,7 @@ specification {
   deploymentNode namespace {
     technology 'k8s-namespace'
     style {
-      icon https://github.com/kubernetes/community/blob/master/icons/png/resources/labeled/ns.svg
+      icon https://raw.githubusercontent.com/kubernetes/community/refs/heads/master/icons/svg/resources/labeled/ns.svg
       color blue
     }
   }
